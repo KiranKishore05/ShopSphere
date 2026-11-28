@@ -89,8 +89,13 @@ export const connectDB = async ({ uri = null, retry = true, maxRetries = 3, retr
       } else {
         isConnecting = false;
         if (config.NODE_ENV === 'production') {
-          console.error('❌ Critical: Database connection failed in production after maximum retries. Terminating process.');
-          process.exit(1);
+          console.warn('⚠️ MongoDB connection not yet established in production. Retrying connection in background...');
+          if (!reconnectTimer) {
+            reconnectTimer = setTimeout(() => {
+              reconnectTimer = null;
+              connectDB().catch(() => {});
+            }, 10000);
+          }
         }
 
         // In development: Log explicit actionable instructions

@@ -53,3 +53,6 @@ temp/
 
 # Allow safe environment templates
 !.env.example
+
+.vercel
+client/.vercel

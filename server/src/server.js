@@ -7,19 +7,7 @@ let server;
 let isWorkerStarted = false;
 
 const startServer = async () => {
-  // Connect to Database
-  await connectDB();
-
-  // Start Background Outbox Worker (non-test environments when enabled)
-  if (config.NODE_ENV !== 'test' && config.EMAIL_WORKER_ENABLED) {
-    startEmailWorker();
-    isWorkerStarted = true;
-    console.log(`📬 Transactional Email Outbox Worker active [Provider: ${config.EMAIL_PROVIDER}]`);
-  } else if (config.NODE_ENV !== 'test') {
-    console.log(`📬 Transactional Email Outbox Worker disabled (EMAIL_WORKER_ENABLED=false)`);
-  }
-
-  // Start HTTP Listener
+  // Start HTTP Listener first so reverse proxies (Render / Cloudflare) detect the listening port immediately
   server = app.listen(config.PORT, () => {
     console.log(`\n======================================================`);
     console.log(`🚀 ShopSphere Server running in [${config.NODE_ENV}] mode`);
@@ -27,6 +15,18 @@ const startServer = async () => {
     console.log(`🩺 Health API:  http://localhost:${config.PORT}/api/v1/health`);
     console.log(`======================================================\n`);
   });
+
+  // Connect to Database asynchronously with non-blocking resilience
+  try {
+    const conn = await connectDB();
+    if (conn && config.NODE_ENV !== 'test' && config.EMAIL_WORKER_ENABLED && !isWorkerStarted) {
+      startEmailWorker();
+      isWorkerStarted = true;
+      console.log(`📬 Transactional Email Outbox Worker active [Provider: ${config.EMAIL_PROVIDER}]`);
+    }
+  } catch (err) {
+    console.warn(`⚠️ Initial database connection attempt deferred: ${err.message}`);
+  }
 };
 
 // Graceful Process Termination
