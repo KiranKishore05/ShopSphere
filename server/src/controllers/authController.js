@@ -57,6 +57,7 @@ export const register = async (req, res, next) => {
     res.status(201).json({
       success: true,
       data: {
+        token,
         user: {
           _id: user._id,
           name: user.name,
@@ -140,6 +141,7 @@ export const login = async (req, res, next) => {
     res.status(200).json({
       success: true,
       data: {
+        token,
         user: {
           _id: user._id,
           name: user.name,
@@ -275,7 +277,9 @@ export const resetPassword = async (req, res, next) => {
       {
         $set: {
           passwordHash,
-          passwordChangedAt: new Date()
+          passwordChangedAt: new Date(),
+          failedLoginAttempts: 0,
+          lockUntil: null
         },
         $unset: { passwordResetToken: 1, passwordResetExpires: 1 }
       },

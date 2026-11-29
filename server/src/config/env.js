@@ -35,10 +35,14 @@ export const createEnvSchema = (nodeEnv = process.env.NODE_ENV || 'development')
   return z.object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     PORT: z.coerce.number().default(5000),
-    CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+    CLIENT_ORIGIN: isProd
+      ? z.string().transform(v => (!v || v.includes('localhost')) ? 'https://shopsphere-seven-xi.vercel.app' : v).default('https://shopsphere-seven-xi.vercel.app')
+      : z.string().default('http://localhost:5173'),
     ALLOWED_ORIGINS: z.string().optional(),
     TRUST_PROXY: z.string().default('1'),
-    APP_BASE_URL: z.string().default('http://localhost:5173'),
+    APP_BASE_URL: isProd
+      ? z.string().transform(v => (!v || v.includes('localhost')) ? 'https://shopsphere-seven-xi.vercel.app' : v).default('https://shopsphere-seven-xi.vercel.app')
+      : z.string().default('http://localhost:5173'),
 
     MONGODB_URI: isProd
       ? z.string({ required_error: 'MONGODB_URI is required in production' })

@@ -10,10 +10,30 @@ const api = axios.create({
   }
 });
 
+// Request Interceptor to attach Authorization Bearer header for cross-domain auth
+api.interceptors.request.use((config) => {
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('shopsphere_auth_token');
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  return config;
+});
+
 // Response Interceptor for Error Normalization
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
+    // If unauthorized and session expired, clear stored token
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+      const url = error.config?.url || '';
+      // Clear token when session validation fails
+      if (url.includes('/auth/me')) {
+        localStorage.removeItem('shopsphere_auth_token');
+      }
+    }
     const errorPayload = error.response?.data?.error || {
       code: 'NETWORK_ERROR',
       message: error.message || 'Unable to connect to the ShopSphere server.',
