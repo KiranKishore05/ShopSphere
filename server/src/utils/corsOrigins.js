@@ -27,9 +27,9 @@ export const getAllowedOrigins = (customConfig = null) => {
     ...allowedOriginsSource.split(',')
   ];
 
-  // In production, do not include local development origins
+  // In production, do not include local development origins, but include verified production origin
   const localDefaults = isProd
-    ? []
+    ? ['https://shopsphere-seven-xi.vercel.app']
     : [
         'http://localhost:5173',
         'http://127.0.0.1:5173',
