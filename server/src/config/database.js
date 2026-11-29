@@ -61,7 +61,6 @@ export const connectDB = async ({ uri = null, retry = true, maxRetries = 3, retr
     serverSelectionTimeoutMS: config.NODE_ENV === 'test' ? 2000 : 15000,
     connectTimeoutMS: 15000,
     socketTimeoutMS: 45000,
-    family: 4,
     autoIndex: config.NODE_ENV !== 'production',
   };
 
