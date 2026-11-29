@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import config from '../config/env.js';
-import { getDBStatus } from '../config/database.js';
+import { getDBStatus, maskMongoUri } from '../config/database.js';
 
 const router = Router();
 
@@ -24,6 +24,7 @@ export const getHealthStatus = (req, res) => {
         status: dbStatus.status,
         connected: dbStatus.connected,
         name: dbStatus.name,
+        target: maskMongoUri(config.MONGODB_URI),
         lastError: dbStatus.lastError || null
       },
       integrations: {
