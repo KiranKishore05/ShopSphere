@@ -23,7 +23,8 @@ export const getHealthStatus = (req, res) => {
       database: {
         status: dbStatus.status,
         connected: dbStatus.connected,
-        name: dbStatus.name
+        name: dbStatus.name,
+        lastError: dbStatus.lastError || null
       },
       integrations: {
         razorpay: config.RAZORPAY_KEY_ID && !config.RAZORPAY_KEY_ID.includes('placeholder')

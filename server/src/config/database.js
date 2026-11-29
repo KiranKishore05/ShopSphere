@@ -3,6 +3,7 @@ import config from './env.js';
 
 let isConnecting = false;
 let reconnectTimer = null;
+let lastConnectionError = null;
 
 /**
  * Mask database credentials in connection strings for safe logging.
@@ -80,6 +81,7 @@ export const connectDB = async ({ uri = null, retry = true, maxRetries = 3, retr
       isConnecting = false;
       return conn;
     } catch (error) {
+      lastConnectionError = error.message;
       if (config.NODE_ENV !== 'test') {
         console.warn(`⚠️ MongoDB connection attempt ${attempts} failed: ${error.message}`);
       }
@@ -154,7 +156,8 @@ export const getDBStatus = () => {
     status: dbStatusMap[dbState] || 'unknown',
     connected: dbState === 1,
     name: mongoose.connection.name || null,
-    host: mongoose.connection.host || null
+    host: mongoose.connection.host || null,
+    lastError: lastConnectionError ? lastConnectionError.replace(/mongodb\+srv:\/\/[^@]+@/, 'mongodb+srv://***:***@') : null
   };
 };
 
